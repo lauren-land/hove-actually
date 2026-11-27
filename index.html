@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hove Actually | Website prototypes</title>
+<meta name="robots" content="noindex">
+<style>
+  :root {
+    --bar: 4.5rem;
+    --dark: #2A1619;
+    --light: #FCFAF6;
+    --orange: #E5701B;
+    --font: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; background: var(--light); font-family: var(--font); }
+  .bar { position: fixed; inset: 0 auto 0 0; z-index: 10; width: var(--bar); display: flex; flex-direction: column; align-items: center; gap: 1rem; padding: 1.25rem 0; background: var(--dark); }
+  .bar-label { margin: 0 0 0.25rem; font-size: 0.625rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; color: var(--light); opacity: 0.6; text-align: center; line-height: 1.3; }
+  .dot { display: inline-flex; align-items: center; justify-content: center; width: 3rem; height: 3rem; border: 2px solid var(--light); border-radius: 50%; background: transparent; color: var(--light); font: 700 0.9375rem/1 var(--font); cursor: pointer; transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.2s ease; }
+  .dot:hover { border-color: var(--orange); transform: scale(1.06); }
+  .dot[aria-current="true"] { background: var(--orange); border-color: var(--orange); color: var(--dark); }
+  .dot:focus-visible, .open:focus-visible { outline: 3px solid #F7C531; outline-offset: 3px; }
+  .open { margin-top: auto; display: inline-flex; align-items: center; justify-content: center; width: 2.5rem; height: 2.5rem; border-radius: 50%; color: var(--light); text-decoration: none; opacity: 0.7; transition: opacity 0.2s ease, color 0.2s ease; }
+  .open:hover { opacity: 1; color: var(--orange); }
+  .open svg { width: 1.25rem; height: 1.25rem; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; }
+  iframe { position: fixed; inset: 0 0 0 var(--bar); width: calc(100% - var(--bar)); height: 100%; border: 0; background: var(--light); }
+  @media (max-width: 40rem) { :root { --bar: 3.5rem; } .dot { width: 2.5rem; height: 2.5rem; font-size: 0.8125rem; } .bar-label { font-size: 0.5625rem; } }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; } }
+</style>
+</head>
+<body>
+  <nav class="bar" aria-label="Choose a version">
+    <p class="bar-label">Version</p>
+    <button class="dot" type="button" data-v="v1" aria-label="Version 1">V1</button>
+    <button class="dot" type="button" data-v="v2" aria-label="Version 2">V2</button>
+    <a class="open" id="open" href="v2/index.html" target="_blank" rel="noopener" aria-label="Open this version in its own tab" title="Open in a new tab">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>
+    </a>
+  </nav>
+  <iframe id="frame" title="Website prototype" src="v2/index.html"></iframe>
+<script>
+(function () {
+  var frame = document.getElementById('frame');
+  var open = document.getElementById('open');
+  var dots = document.querySelectorAll('.dot');
+  function show(v) {
+    if (v !== 'v1' && v !== 'v2') v = 'v2';
+    var url = v + '/index.html';
+    if (frame.getAttribute('src') !== url) frame.setAttribute('src', url);
+    open.setAttribute('href', url);
+    dots.forEach(function (d) { d.setAttribute('aria-current', d.getAttribute('data-v') === v ? 'true' : 'false'); });
+    document.title = 'Hove Actually | Prototype ' + v.toUpperCase();
+  }
+  dots.forEach(function (d) {
+    d.addEventListener('click', function () { var v = d.getAttribute('data-v'); history.replaceState(null, '', '#' + v); show(v); });
+  });
+  window.addEventListener('hashchange', function () { show(location.hash.slice(1)); });
+  show(location.hash.slice(1));
+})();
+</script>
+</body>
+</html>
